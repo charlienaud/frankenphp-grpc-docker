@@ -1,0 +1,30 @@
+name: Publish images
+
+on:
+  workflow_call:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "0 21 * * 6"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  php_71:
+    strategy:
+      matrix:
+        frankenphp:
+          - 1.4
+        php:
+          - 8.4
+        grpc:
+          - 1.64.1
+    uses: ./.github/workflows/publish.yml
+    with:
+      frankenphp-version: ${{ matrix.frankenphp }}
+      php-version: ${{ matrix.php }}
+      grpc-version: ${{ matrix.grpc }}
+      platforms: 'linux/amd64,linux/arm64'
+    secrets: inherit
